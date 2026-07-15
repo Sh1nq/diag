@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบรังสีวินิจฉัย (Diagnostic Radiology Quiz)</title>
+<style>
+  :root{
+    --ink:#1c2b3a;
+    --paper:#f6f3ec;
+    --line:#d8d0bd;
+    --accent:#8a5a3b;
+    --accent2:#2f6f6a;
+    --wrong:#a4423a;
+    --right:#3c7a52;
+    --card:#ffffff;
+    --muted:#6b6459;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Sarabun","Noto Sans Thai","Segoe UI",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.6;
+  }
+  header{
+    background:linear-gradient(135deg,var(--ink) 0%,#2a3f52 100%);
+    color:#f6f3ec;
+    padding:28px 20px 22px;
+    text-align:center;
+    border-bottom:4px solid var(--accent);
+  }
+  header h1{
+    margin:0 0 6px;
+    font-size:1.5rem;
+    letter-spacing:.5px;
+  }
+  header p{
+    margin:0;
+    color:#c9d3da;
+    font-size:.9rem;
+  }
+  .wrap{
+    max-width:820px;
+    margin:0 auto;
+    padding:20px 16px 80px;
+  }
+  .toc{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    margin-bottom:22px;
+  }
+  .toc h2{
+    margin:0 0 10px;
+    font-size:1.05rem;
+    color:var(--accent);
+  }
+  .toc ol{margin:0;padding-left:20px;}
+  .toc li{margin:4px 0;font-size:.92rem;}
+  .toc a{color:var(--ink);text-decoration:none;border-bottom:1px dashed var(--line);}
+  .toc a:hover{color:var(--accent);}
+
+  .section-title{
+    margin:34px 0 14px;
+    padding-bottom:8px;
+    border-bottom:3px solid var(--accent);
+    font-size:1.15rem;
+    color:var(--ink);
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .section-title .count{
+    font-size:.78rem;
+    color:var(--muted);
+    font-weight:normal;
+  }
+
+  .qcard{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px 14px;
+    margin-bottom:14px;
+    box-shadow:0 1px 2px rgba(0,0,0,.03);
+  }
+  .qhead{
+    display:flex;
+    gap:8px;
+    font-weight:600;
+    margin-bottom:10px;
+    font-size:.98rem;
+  }
+  .qnum{color:var(--accent);white-space:nowrap;}
+  .choices{display:flex;flex-direction:column;gap:6px;}
+  .choice{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    cursor:pointer;
+    background:#fdfcf9;
+    font-size:.92rem;
+    transition:background .12s, border-color .12s;
+  }
+  .choice:hover{background:#f1ece0;}
+  .choice .lab{
+    flex:0 0 auto;
+    width:22px;height:22px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:.78rem;
+    background:#fff;
+  }
+  .choice.selected{border-color:var(--accent2);background:#eef6f4;}
+  .choice.correct{border-color:var(--right);background:#e9f6ec;color:#245234;}
+  .choice.correct .lab{background:var(--right);color:#fff;border-color:var(--right);}
+  .choice.incorrect{border-color:var(--wrong);background:#faeaea;color:#7a2a24;}
+  .choice.incorrect .lab{background:var(--wrong);color:#fff;border-color:var(--wrong);}
+  .choice.disabled{cursor:default;}
+
+  .feedback{
+    margin-top:8px;
+    font-size:.85rem;
+    font-weight:600;
+  }
+  .feedback.ok{color:var(--right);}
+  .feedback.no{color:var(--wrong);}
+
+  .bar-wrap{
+    position:sticky;
+    bottom:0;
+    left:0;right:0;
+    background:rgba(246,243,236,.96);
+    backdrop-filter:blur(4px);
+    border-top:1px solid var(--line);
+    padding:12px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .progress-text{font-size:.85rem;color:var(--muted);}
+  .score-text{font-size:.95rem;font-weight:700;color:var(--ink);}
+  .btnrow{display:flex;gap:10px;}
+  button.reset-btn, button.jump-btn{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:9px 16px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:.88rem;
+    font-family:inherit;
+  }
+  button.reset-btn{background:var(--ink);}
+  button.reset-btn:hover{opacity:.88;}
+  button.jump-btn:hover{opacity:.88;}
+
+  .final-banner{
+    display:none;
+    background:var(--card);
+    border:2px solid var(--accent);
+    border-radius:12px;
+    padding:20px;
+    text-align:center;
+    margin:24px 0;
+  }
+  .final-banner.show{display:block;}
+  .final-banner h2{margin:0 0 8px;color:var(--accent);}
+  .final-banner .big{font-size:2rem;font-weight:800;margin:6px 0;}
+
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:.78rem;
+    padding:20px;
+  }
+
+  @media (max-width:480px){
+    header h1{font-size:1.2rem;}
+    .qhead{font-size:.9rem;}
+    .choice{font-size:.86rem;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>แบบทดสอบรังสีวินิจฉัย (Diagnostic Radiology)</h1>
+  <p>เลือกคำตอบในแต่ละข้อ ระบบจะแสดงเฉลยทันทีหลังเลือก และคำนวณคะแนนรวมด้านล่าง</p>
+</header>
+
+<div class="wrap">
+  <div class="toc" id="toc">
+    <h2>สารบัญหมวดข้อสอบ</h2>
+    <ol id="tocList"></ol>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <div class="final-banner" id="finalBanner">
+    <h2>สรุปผลการทำแบบทดสอบ</h2>
+    <div class="big" id="finalScore">0 / 0</div>
+    <div id="finalPercent" style="color:var(--muted);"></div>
+  </div>
+</div>
+
+<div class="bar-wrap">
+  <div class="progress-text" id="progressText">ตอบแล้ว 0 / 0 ข้อ</div>
+  <div class="score-text" id="scoreText">คะแนน: 0 / 0</div>
+  <div class="btnrow">
+    <button class="reset-btn" id="resetBtn">เริ่มใหม่</button>
+  </div>
+</div>
+
+<footer>สร้างจากเอกสารข้อสอบต้นฉบับ &middot; แบ่งหมวดตามลำดับในเอกสาร</footer>
+
+<script>
+/* ============================================================
+   ข้อมูลข้อสอบทั้งหมด แบ่งหมวดตามลำดับในเอกสารต้นฉบับ
+   labelStyle: "num" ใช้ป้าย 1-5 ตามต้นฉบับ, "th" ใช้ป้าย ก-จ ตามต้นฉบับ
+   ============================================================ */
+const QUIZ_DATA = [
+{
+  title: "รังสีวินิจฉัย",
+  labelStyle: "num",
+  questions: [
+    {q:"1. การตรวจข้อใดต่อไปนี้ที่แตกต่างจากกลุ่ม",
+     choices:["Nephrogram","Intravenous urogram","Retrograde pyelogram","voidingcystogram","Transhepatic cholangiography"],ans:4},
+    {q:"2. ในการตรวจ Abdominal Aortogram ซึ่งใช้ catheter ขนาด 5 French หมายความว่า catheter เส้นนี้มีเส้นผ่าศูนย์กลางกี่มิลลิเมตร",
+     choices:["0.5","1.0","1.5","2.0","2.5"],ans:2},
+    {q:"3. การตรวจพิเศษทางรังสีวิธีใด ที่สามารถประเมินการทำงานของไตได้",
+     choices:["Cystography","Retrograde pyelography","Antigrade pyelography","Intravenous pyelography","Voiding Cysto-urethrography"],ans:3},
+    {q:"4. Projection ใด ที่สามารถแสดง Apical Lung mass ได้ดีที่สุด",
+     choices:["PA upright","Lordotic","Lateral decubitus","AP Supine","AP Upright"],ans:1},
+    {q:"5. เครื่องตรวจวินิจฉัยในข้อใดที่ให้รายละเอียดของภาพมากที่สุด",
+     choices:["CT scan","Ultrasound","General x-ray","Mammography","MRI"],ans:3},
+    {q:"6. ท่าใดดีที่สุดสำหรับการดู Occipital skull fracture",
+     choices:["Caldwell","Lateral","PA","Towne","Water"],ans:3},
+    {q:"7. การวินิจฉัยใดที่เห็นความผิดปกติเนื้อปอดได้มากที่สุด",
+     choices:["Radiography","Sonography","Computed Tomography","Magnetic Resonance Imaging","Angiography"],ans:2},
+    {q:"8. การตั้งค่า Window Width (WW) เท่ากับ 84 และ ค่า Window Level (WL) เท่ากับ 16 จากเครื่อง CT Scan ข้อใดไม่สามารถมองเห็นรายละเอียดได้",
+     choices:["Fat (-40 HU)","Water (0 HU)","Spleen (45 HU)","Brain (35 HU)","Muscle (20 HU)"],ans:0},
+    {q:"9. เครื่องเอกซเรย์เต้านมโดยทั่วไป ต้องมีขนาดของ focal spot ไม่เกินเท่าใด",
+     choices:["1.2 mm","0.6 mm","0.3 mm","0.1 mm","0.05 mm"],ans:2},
+    {q:"10. ปัจจัยใดต่อไปนี้ที่มีการเปลี่ยนแปลงแล้วทำให้ค่า CT Number เปลี่ยนแปลง",
+     choices:["kV","Contrast","Brightness","Window width","Window level"],ans:0},
+    {q:"11. ผู้ป่วยประสบอุบัติเหตุบริเวณ Occipital bone การจัดท่าสำหรับถ่ายภาพรังสีท่าใดเหมาะสมที่สุด",
+     choices:["Submento-vertex position","Rhese's position","Posteroanterior position","Towne's position","Water's position"],ans:3},
+    {q:"12. Central ray ของลำรังสีที่กระทบกับผู้ป่วย สำหรับการถ่ายภาพ Towne's view คืออย่างไร",
+     choices:["30° cephalad","30° caudad","15° cephalad","45° caudad","45° cephalad"],ans:1},
+    {q:"13. มาตรฐานสากลกำหนดให้ถ่ายภาพรังสีเต้านมจำนวน 2 ท่าในแต่ละข้าง คือ",
+     choices:["craniocaudal, mediolateral (without cone compression)","craniocaudal, mediolateral (with cone compression)","craniocaudal, mediolateral oblique (without cone compression)","craniocaudal, mediolateral oblique (with cone compression)","craniocaudal, mediolateral oblique (with and without cone compression)"],ans:3},
+    {q:"14. ข้อใดเป็นเหตุผลสำคัญที่สุดของการพัฒนาสารทึบรังสี",
+     choices:["ทำให้มีราคาถูก","ทำให้ปราศจากเชื้อได้ง่าย","มีความทึบรังสีสูงโดยใช้ปริมาณน้อย","เกิดอันตรายกับร่างกายน้อยที่สุด","มีค่าออสโมลัลลิตี้ (osmolality)"],ans:3},
+    {q:"15. เพื่อที่จะทำให้เห็น pleural effusion ในผู้ป่วยที่ไม่สามารถอยู่ในท่านั่งได้ควรถ่ายผู้ป่วยในท่าใด",
+     choices:["Transthoracic","Supine","Lateral decubitus","Trendelenburg","Lateral cross table"],ans:2},
+    {q:"16. ผู้ป่วยที่มีประวัติเป็น Retinoblastoma จะต้องทำ CT scan ที่ส่วนใด",
+     choices:["Orbit","Brain","Sella turcica","Sinuses","Mastoid"],ans:0},
+    {q:"17. Portable หรือ Mobile x-ray machine ควรมีสายไฟสำหรับสวิทซ์ที่ใช้ถ่ายภาพรังสียาวไม่น้อยกว่าเท่าใด",
+     choices:["1 เมตร","1.5 เมตร","2 เมตร","2.5 เมตร","3 เมตร"],ans:2},
+    {q:"18. การทำ IVP ใช้ ureteric compression device เพื่อประโยชน์ใด",
+     choices:["เห็น pelvicalyceal system ได้ดี","เห็น ureter ได้ดี","เห็น bladder ได้ดี","ระบบไหลเวียนของ ureter เพิ่มขึ้น","ระบบไหลเวียนของ ureter ลดลง"],ans:1},
+    {q:"19. เหตุใดแบเรียมซัลเฟตจึงเป็นสารทึบรังสีที่ใช้ในการตรวจระบบทางเดินอาหาร",
+     choices:["สลายตัวได้ดีเมื่อถูกน้ำย่อย","มีกลิ่นและสีชวนรับประทาน","ถูกดูดซึมในกระเพาะและลำไส้ได้เร็ว","ละลายน้ำได้ดี","มี Atomic number สูง"],ans:4},
+    {q:"20. ข้อใดต่อไปนี้คือ เทคนิคในการสร้างภาพของ MRI เพื่อลดสัญญาณไขมัน",
+     choices:["Spin Echo","Inversion Recovery","Turbo Spin Echo","Gradient Echo","Echo Planar Imaging"],ans:1},
+    {q:"21. ข้อใดต่อไปนี้คือสิ่งแปลกปลอม (Artifact) ของอัลตราซาวนด์ที่มีเงาคล้ายขั้นบันได",
+     choices:["Shadowing","Enhancement","Displacement","Distortion","Reverberation"],ans:4},
+    {q:"22. กรณีที่สงสัยว่ากระดูก Scaphoid หัก เมื่อถ่ายภาพรังสีข้อมือท่า PA, Lateral แต่ไม่เห็นรอยหัก ควรถ่ายภาพท่าใดเพิ่มเติม",
+     choices:["AP","AP oblique","PA oblique","PA with ulnar deviation","Carpal tunnel view"],ans:3},
+    {q:"23. ขณะจัดท่าผู้ป่วยเพื่อถ่ายภาพรังสีทรวงอกผู้ป่วยมีอาการหายใจเร็ว หน้าซีด เหงื่อออก ปลายมือปลายเท้าเย็น พูดจาสับสน ท่านควรทำอย่างไร",
+     choices:["ให้ออกซิเจน","ถ่ายภาพรังสีทรวงอกให้เสร็จโดยเร็ว","รีบส่งผู้ป่วยไปห้องฉุกเฉิน","เข้าไปแนะนำผู้ป่วย","ปรับเพิ่มอัตราการไหลของน้ำเกลือทางหลอดเลือดดำ"],ans:2},
+    {q:"24. การถ่ายภาพรังสีเพื่อดู coccyx จะถ่ายในท่าใด",
+     choices:["AP Tube ตรง","AP เอียง tube ไปทางศีรษะ 10 องศา","AP เอียง tube ไปทางเท้า 10 องศา","AP เอียง tube ไปทางศีรษะ 45 องศา","AP เอียง tube ไปทางเท้า 45 องศา"],ans:2},
+    {q:"25. ท่าใดใช้ในการถ่ายภาพ bone age ในเด็กอายุ 5 ปีขึ้นไป",
+     choices:["AP, Lateral upper extremities","AP, Lateral lower extremities","AP, Lateral elbow and knee joints","AP, upper and lower extremities","PA left hand and wrist joint"],ans:4}
+  ]
+},
+{
+  title: "รังสีวินิจฉัย (ต่อ)",
+  labelStyle: "th",
+  questions: [
+    {q:"1. ตำแหน่งใดเป็นจุดกึ่งกลางแสงในการถ่ายภาพเท้าในท่า dorsal plantar",
+     choices:["base of 2nd metatarsal bone","base of 3rd metatarsal bone","1st tarsometatarsal joint","2nd metatarsophalangeal joint","3rd metatarsophalangeal joint"],ans:1},
+    {q:"2. ข้อใดแสดงทิศทางลำรังสีในการถ่ายภาพรังสีท่า Frog leg ได้ถูกต้อง",
+     choices:["ตั้งฉากกับฟิล์ม","เอียงลำรังสี 20 องศาไปทางศีรษะ","เอียงลำรังสี 40 องศาไปทางศีรษะ","เอียงลำรังสี 20 องศาไปทางเท้า","เอียงลำรังสี 40 องศาไปทางเท้า"],ans:0},
+    {q:"3. ข้อใดต่อไปนี้เป็นการจัดท่าผู้ป่วยถ่ายภาพรังสีกระดูก Ilium ข้างขวา",
+     choices:["ผู้ป่วยนอนหงาย เอียงสะโพก 40 องศา ให้ด้านซ้ายชิดฟิล์ม","ผู้ป่วยนอนหงาย เอียงสะโพก 40 องศา ให้ด้านขวาชิดฟิล์ม","ผู้ป่วยนอนคว่ำ เอียงสะโพก 40 องศา ให้ด้านซ้ายชิดฟิล์ม","ผู้ป่วยนอนคว่ำ เอียงสะโพก 40 องศา ให้ด้านขวาชิดฟิล์ม","ผู้ป่วยนอนหงาย"],ans:1},
+    {q:"4. ความเร็วเฉลี่ยของคลื่นอัลตราซาวด์ในเนื้อเยื่อคือข้อใด",
+     choices:["0.154 m/s","1.540 m/s","15.40 m/s","154.0 m/s","1540 m/s"],ans:4},
+    {q:"5. ภาพอัลตร้าซาวน์ใต้ต่อก้อนนิ่วในถุงน้ำดีจะเป็นแบบใด",
+     choices:["Anechoic","Acoustic enhancement","Acoustic shadowing","Hyperechoic","Hypoechoic"],ans:2},
+    {q:"6. อุปกรณ์ใดที่ช่วยลดรังสีกระเจิง ที่เกิดขึ้นหลังจากเอกซเรย์ผ่านตัวผู้ป่วย",
+     choices:["Aperture diaphragm","Cones","Grid","Variable-aperture collimator","Cylinders"],ans:2},
+    {q:"7. ข้อใดเป็นสาเหตุทำให้ภาพเอกซเรย์คอมพิวเตอร์มีสัญญาณรบกวน (Noise) มากที่สุด",
+     choices:["ใช้ mAs ต่ำกว่าปกติ","ใช้ Pitch ต่ำกว่าปกติ","ใช้ Slice width หนากว่าปกติ","ใช้ Focal spot ขนาดใหญ่","ใช้ Smoothing reconstruction algorithm"],ans:0},
+    {q:"8. ข้อใดเป็น Contrast media ที่ใช้ในการตรวจ CT Colonoscopy",
+     choices:["Iodinated","Water","Barium","Oil","Air"],ans:4},
+    {q:"9. หลักการสร้างภาพ Subtraction Angiography จะต้องถ่ายภาพอย่างน้อยกี่ภาพ",
+     choices:["1 ภาพ","2 ภาพ","3 ภาพ","4 ภาพ","5 ภาพ"],ans:1},
+    {q:"10. ระบบบันทึกภาพข้อใดให้รายละเอียดของภาพน้อยที่สุด",
+     choices:["Single screen ร่วมกับฟิล์มชนิด Single emulsion","Double Screen ร่วมกับฟิล์มชนิด Double emulsion","Direct conversion detectors","Direct Exposure Film","Xeroradiography"],ans:1},
+    {q:"11. ปัจจุบันเครื่องมือในข้อใดถูกนำมาใช้ในการตรวจคัดกรองมะเร็งเต้านม",
+     choices:["Mammography","CT","PET","Ultrasound","SPECT"],ans:0},
+    {q:"12. จุดประสงค์ของ Multidetector array ถูกนำมาใช้กับเครื่องเอกซเรย์คอมพิวเตอร์เนื่องจาก",
+     choices:["Patient dose ลดลง","ลดระยะเวลาในการสแกน","Contrast resolution เพิ่มขึ้น","Image noise ลดลง","Scatter ลดลง"],ans:1},
+    {q:"13. ภาพ overhead ที่ได้ในการตรวจ Barium swallow จะต้องเห็น contrast medium-filled ครอบคลุมอวัยวะส่วนใดบ้าง",
+     choices:["esophagus จาก ปาก ไปจนถึง esophagogastric junction","esophagus จาก jugular notch ไปจนถึง esophagogastric junction","esophagus จาก sternum ไปจนถึง esophagogastric junction","esophagus จาก lower part of neck ไปจนถึง esophagogastric junction","esophagus จาก jugular notch ไปจนถึง pyloric canal"],ans:3},
+    {q:"14. ในการทำ Barium enema การถ่ายภาพรังสีท่า PA axial projection ใช้ในการดูอวัยวะใด",
+     choices:["rectosigmoid area of colon","the right colic flexure","transverse colon","descending colon","the up medial side of rectum"],ans:0},
+    {q:"15. Central Ray ของการถ่ายภาพ overhead ในการตรวจ Barium swallow อยู่ที่ระดับใด",
+     choices:["C5-C6","T5-T6","C7-T1","T2-T3","T9-T10"],ans:1},
+    {q:"16. การตรวจใดที่ควรใช้ iodinated contrast material",
+     choices:["esophogitis","mass at proximal ilium","bowel perforate","gastritis","stomach pain"],ans:2}
+  ]
+},
+{
+  title: "MRI: พารามิเตอร์และสัญญาณ",
+  labelStyle: "th",
+  questions: [
+    {q:"1. การเพิ่มพารามิเตอร์ในการตรวจ MRI ข้อใด ทำให้สัญญาณ ลดลง",
+     choices:["ความหนาของสไลซ์ (Slice thickness)","ขนาดของพิกเซล (Pixel size)","ขนาดของเมทริกซ์ (Matrix size)","TR ในเทคนิค Spin Echo","NSA หรือ NEX"],ans:2}
+  ]
+},
+{
+  title: "กระดูก ข้อ และทรวงอก",
+  labelStyle: "th",
+  questions: [
+    {q:"1. ท่าใดแสดงให้เห็นตำแหน่งรอยหักได้ดีกรณีที่มีกระดูกฝ่ามือชิ้นที่ 3 หัก",
+     choices:["AP, Lateral","AP Oblique, Lateral","PA, Lateral","PA, PA oblique","PA oblique, Lateral"],ans:3},
+    {q:"2. ส่วนเว้าด้านบนของกระดูก lunate เห็นได้ดีในภาพรังสีข้อมือท่าใด",
+     choices:["PA radial deviation","PA ulnar deviation","AP Oblique","Superoinferior","Lateral"],ans:4},
+    {q:"3. ในการถ่ายภาพท่าข้างของข้อศอก (Lateral elbow joint) โดยทั่วไปควรงอให้แขนและต้นแขนทำมุมประมาณกี่องศา",
+     choices:["30","45","60","90","120"],ans:3},
+    {q:"4. ถ้าต้องการดู greater tuberosity ของกระดูกต้นแขน (humerus) ควรใช้ท่าใด",
+     choices:["AP Shoulder, External rotation","AP Shoulder, Internal Rotation","AP Shoulder, Neutral Rotation","Axillary view","West Point view"],ans:0},
+    {q:"5. ในการถ่ายภาพ scapula Y position จุดกึ่งกลางแสงลงที่กึ่งกลางส่วนใด",
+     choices:["Medial border","Lateral border","Infraspinous fossa","Supraspinous fossa","Scapular spine"],ans:0},
+    {q:"6. Bennett's fracture เป็นการหักของกระดูกส่วนใด",
+     choices:["Base of the 1st metacarpal bone","Base of thumb","Distal radius","Distal ulna","Scaphoid"],ans:0},
+    {q:"7. ตำแหน่งของกระดูก sesamoid ที่บริเวณเท้าจะอยู่ที่ใด",
+     choices:["Base of first metatarsal bone","Head of first metatarsal bone","First distal head of proximal phalanx","First distal head of distal phalanx","First IP joint"],ans:1},
+    {q:"8. ข้อใดคือจุดกึ่งกลางแสงในการถ่ายภาพรังสีท่า AP Dorsoplantar ของเท้า",
+     choices:["Base of third metatarsal bone","Cuboid navicular region","Cuneiform navicular region","Head of third metatarsal bone","Third MTP joint"],ans:0},
+    {q:"9. ข้อใดเป็นการถ่ายภาพข้อเท้าเพื่อแสดง mortise view",
+     choices:["AP ankle with no rotation","AP Oblique ankle with 15-20 degree medial rotation","AP Oblique ankle with 15-20 degree lateral rotation","AP Oblique ankle with 45 degree medial rotation","AP Oblique ankle with 45 degree lateral rotation"],ans:1},
+    {q:"10. View ใดแสดง surface ของ acetabulum",
+     choices:["Chassard Lapine","Frog leg","Judet","Lilienfeld","Taylor"],ans:2},
+    {q:"11. ในการระบุตำแหน่งของส่วนต่างๆ บริเวณเชิงกราน เมื่อลากเส้นเชื่อมระหว่าง ASIS และ Symphysis pubis แล้วลากเส้นจากจุดกึ่งกลางของเส้นนี้ตั้งฉากลงมาที่ระยะประมาณ 1.5 นิ้วหรือ 3.75 ซม. จะเป็นตำแหน่งของส่วนใด",
+     choices:["Acetabulum","Head of femur","Neck of femur","Greater trochanter","Lesser trochanter"],ans:1},
+    {q:"12. ในการถ่ายภาพรังสีทรวงอกท่าตรง ข้อใดไม่เกี่ยวข้องกับการดูขนาดของหัวใจ",
+     choices:["ถ่ายภาพในท่า PA","ใช้ท่า upright","ใช้ระยะในการถ่ายภาพประมาณ 180 ซม.","หายใจเข้าเต็มที่แล้วกลั้นใจนิ่ง","ท้าวสะเอว โน้มไหล่ไปด้านหน้า"],ans:4},
+    {q:"13. ในการถ่ายภาพรังสีทรวงอกท่า lateral ข้อใดถูก",
+     choices:["กระดูกซี่โครงด้านซ้ายจะกว้างและอยู่ด้านหลังกระดูกซี่โครงขวา","แสดงน้ำในช่องเยื่อหุ้มปอดที่ anterior costophrenic angle ซึ่งมองไม่เห็นในท่า PA","ไม่ใช้เป็นท่าที่แสดง lung field และ lung marking","แสดงหัวใจและหลอดเลือดแดงใหญ่ที่ออกจากหัวใจ (aorta)","ใช้แยกก้อนเนื้องอกในปอดขวาและซ้าย"],ans:3},
+    {q:"14. การถ่ายภาพกระดูกสันหลังส่วนคอท่า Both oblique มีวัตถุประสงค์เพื่อดูส่วนใด",
+     choices:["cervical foramen","intercervical foramen","intervertebral foramen","transverse foramen","vertebral foramen"],ans:2},
+    {q:"15. การใช้เทคนิค heel effect เพื่อให้เกิดความดำสม่ำเสมอในการถ่ายภาพกระดูกสันหลังส่วนใด",
+     choices:["Cervical","Coccyx","Lumbar","Sacrum","Thoracic"],ans:4},
+    {q:"16. ข้อใดมีลักษณะการโค้งของกระดูกสันหลังแบบ lordosis",
+     choices:["Cervical และ Thoracic","Thoracic และ Lumbar","Lumbar และ Sacrum","Sacrum และ Cervical","Cervical และ Lumbar"],ans:4},
+    {q:"17. Swimming's lateral position เป็นการจัดท่าเพื่อดูส่วนใด",
+     choices:["Atlanto-Occipital articulation","Cervicothoracic region","Lumbosacral joint","Sternoclavicular joints","Zygapophyseal joints"],ans:1},
+    {q:"18. ข้อใดเป็นการถ่ายภาพ long bone ในกรณี congenital syphilis",
+     choices:["Both arms AP&Lateral, Both thighs, AP&Lateral","Both thighs, AP&Lateral, Both legs AP&Lateral","Both arm, AP&Lateral, Both forearm AP&Lateral","Both forearms AP, Both legs AP","Both arm, AP, Both forearms AP, Both thighs, AP, Both legs AP"],ans:3},
+    {q:"19. การถ่ายภาพ bone survey สำหรับกรณี metastasis กระดูกสันหลังส่วนที่ต้องการดูคือส่วนใด",
+     choices:["Cervical spine","Thoracic spine","Lumbar spine","L-S spine","Sacro-coccygeal junction"],ans:1},
+    {q:"20. ข้อใดเป็นท่าทั่วไปในการถ่ายภาพรังสีเต้านมในหญิงลักษณะปกติ",
+     choices:["Craniocaudal และ Mediolateral","Craniocaudal และ Lateromedial","Caudocranial และ Mediolateral","Caudocranial และ Mediolateral oblique","Craniocaudal และ Mediolateral oblique"],ans:4},
+    {q:"21. ข้อใดเป็นตำแหน่งที่ใช้เป็นจุดอ้างอิงในการวางอุปกรณ์กำบังรังสีบริเวณอวัยวะสืบพันธุ์",
+     choices:["ASIS","Ischial spine","Ischial tuberosity","Iliac crest","pubic symphysis"],ans:4}
+  ]
+},
+{
+  title: "อัลตราซาวนด์ (Ultrasound) พื้นฐาน",
+  labelStyle: "th",
+  questions: [
+    {q:"1. โดยทั่วไปแล้วหัวตรวจใดเหมาะสมที่สุดในการตรวจ Ultrasound abdomen",
+     choices:["3-5 kHz","10-15 kHz","3-5 MHz","10-15 MHz","มากกว่า 15 MHz"],ans:2},
+    {q:"2. ปุ่มปรับ TGC ในเครื่อง Ultrasound จะใช้สำหรับการปรับอะไร",
+     choices:["ปรับเพิ่ม-ลด Amplitude ของ Echo ตามความลึก","ปรับเพิ่ม-ลด Frequency ของ Echo ตามความลึก","ปรับเพิ่ม-ลด Impedance ของ Echo ตามความลึก","ปรับเพิ่ม-ลด Interface ของเสียงตามความลึก","ปรับเพิ่ม-ลด Resistance ของเสียงตามความลึก"],ans:0},
+    {q:"3. Acoustic gel ช่วยการตรวจ Ultrasound ในแง่ใด",
+     choices:["ช่วยให้เสียงผ่าน Interface ได้ดี","ช่วยให้คลื่นเสียงมีความถี่สูงขึ้น","ช่วยให้เสียงมีพลังงานมากขึ้น","ช่วยเพิ่มการสะท้อนคลื่นเสียงมากขึ้น","ช่วยเพิ่มความยาวคลื่นเสียงให้ลงไปได้ลึกขึ้น"],ans:0},
+    {q:"4. ความเร็วของคลื่นเสียง Ultrasound ในเนื้อเยื่อใดสูงที่สุด",
+     choices:["Lung","Blood","Soft tissue","Bone","Eye lens"],ans:3},
+    {q:"5. การสร้างภาพด้วย Ultrasound ค่า Lateral resolution จะขึ้นกับสิ่งใดมากที่สุด",
+     choices:["Pulse duration","ความกว้างผลึก 1 ผลึก","ความถี่เสียงที่ใช้","ความเร็วเสียง","ขนาดของวัตถุ"],ans:2},
+    {q:"6. การใช้งานเครื่อง Ultrasound ด้วย function การทำงานแบบ Tissue harmonic imaging (THI) เหมาะสำหรับการตรวจอะไรมากที่สุด",
+     choices:["ตรวจหานิ่ว","ตรวจ Thyroid","ตรวจไต","ตรวจหา Cyst","ตรวจ Liver"],ans:3}
+  ]
+},
+{
+  title: "MRI พื้นฐาน",
+  labelStyle: "th",
+  questions: [
+    {q:"1. การเพิ่มสนาม B0 มีผลอย่างไร?",
+     choices:["Larmor Frequency เพิ่ม","Larmor Frequency คงที่","Larmor Frequency ลดลง","สนาม Gradient เพิ่ม","ความสม่ำเสมอของสนามเพิ่ม"],ans:0},
+    {q:"2. ผู้ป่วยที่มี Pace maker ไม่สามารถผ่านบริเวณที่มีความเข้มสนามแม่เหล็กมากกว่ากี่ Gauss",
+     choices:["0.1","0.5","1","5","10"],ans:3},
+    {q:"3. ปัจจัยใดต่อไปนี้เป็นตัวกำหนดคอนทราสของภาพ MRI ในเทคนิค Spin echo pulse sequence",
+     choices:["ค่า TE และ TR","RF pulse width","RF pulse waveform","Gradient wave form","Gradient maximum"],ans:0},
+    {q:"4. ถ้าพบว่า Signal to Noise Ratio (SNR) ของภาพ MRI ต่ำควรปฏิบัติอย่างไร",
+     choices:["เพิ่ม TE","เพิ่ม NEX หรือ NSA","ลด FOV","เพิ่ม receive frequency bandwidth","เพิ่ม matrix size"],ans:1},
+    {q:"5. บุคคลใดต่อไปนี้มีความเสี่ยงต่อการใช้ MRI contrast มากที่สุด",
+     choices:["ผู้ป่วยสูงอายุ","ผู้ป่วยที่ตั้งครรภ์","ผู้ป่วยเบาหวาน","ผู้ป่วยที่แพ้อาหารทะเล","ผู้ป่วยที่ให้นมบุตร"],ans:1},
+    {q:"6. ทองแดง (Copper) ที่เป็นผนังในห้อง MRI ทำหน้าที่",
+     choices:["กั้นสนามแม่เหล็ก ไม่ให้ออกสู่ภายนอก","กั้น RF ไม่ให้เข้าสู่ภายในห้อง","กั้นสนามแม่เหล็กไม่ให้เข้ามา","เป็น Ground ให้กับระบบไฟ","ลดระดับของ Fringe field"],ans:1}
+  ]
+},
+{
+  title: "สารทึบรังสี และเทคนิค CT เบื้องต้น",
+  labelStyle: "th",
+  questions: [
+    {q:"1. ข้อใดไม่ถือว่าเป็น Intracavitary contrast media",
+     choices:["Partial bowel contrast media","Total bowel contrast media","Vaginal contrast media","Rectal contrast media","Renal contrast media"],ans:4},
+    {q:"2. การใช้ oral contrast แบบ partial opacification เหมาะกับการตรวจ CT ใด",
+     choices:["Brain","Thorax (chest)","Upper abdomen","Lower abdomen","Pelvis"],ans:2},
+    {q:"3. อาการแพ้สารทึบรังสีในข้อใดที่ถือว่ามีความรุนแรงน้อยที่สุด",
+     choices:["Bronchial spasms","Techycardia","Nausia","Brachycardia","Blood pressure drop"],ans:2},
+    {q:"4. ข้อใดไม่ใช่ข้อบ่งชี้สำหรับการตรวจ CT. Brain",
+     choices:["Head injury","CVA (Stork)","Seizure disorder","Anxiety","Cerebral Hemorrhage"],ans:3},
+    {q:"5. ในการตรวจ CT. Brain ในกรณีที่ผู้ป่วยมาด้วยโรค Cerebral infarction ภายหลัง 1 เดือน หลังเกิดโรค จะพบว่าลักษณะของ Lesion เป็นอย่างไร",
+     choices:["lesion จะเป็น Hypodensity แต่สูงกว่า CSF","lesion จะเป็น Hyperdensity","lesion จะเป็น Hypodensity มี ring enhanced ชัดเจน","lesion จะเป็น Hyerdensity มี ring enhanced ชัดเจน","lesion จะเป็น Hyperdensity ค่า CT.number ใกล้เคียงกับ Hemorrhage"],ans:0},
+    {q:"6. ข้อใดไม่ใช่ลักษณะของ Subdural hemorrhage",
+     choices:["มีลักษณะพระจันทร์เสี้ยว (Crescent shape or concave shape)","เกิดขึ้นในช่องว่างใต้เยื่อหุ้มสมอง dura","ถ้าเป็นระยะ Acute บริเวณ hemorrhage เป็น Hypodensity","มักมี mass effect ร่วมเสมอ","มีขอบเขตชัดเจน"],ans:2},
+    {q:"7. การตั้ง Window width สำหรับ CT.PNS เป็นแบบใด",
+     choices:["Soft tissue และ Bone window","Soft tissue และ Brain window","Brain และ Bone window","ทั้ง Soft tissue, Brain และ Bone window","เฉพาะ Soft tissue window"],ans:0},
+    {q:"8. ในการตรวจ CT ข้อใดเป็นลักษณะของ Fatty liver",
+     choices:["Hypodensity","พบเป็นหย่อมๆ บริเวณเนื้อตับ ขอบเขตชัด","อาจพบว่ามี Necrosis ร่วม","ลักษณะ lesion ขรุขระ ไม่เรียบ","มี Ring enhanced"],ans:0},
+    {q:"9. ข้อใดต่อไปนี้เป็นปัญหาที่สำคัญที่สุดของหลอด x-ray ที่ใช้ในเครื่อง CT",
+     choices:["ขนาดของ Focal spot","ความร้อนสะสมที่เกิดขึ้นขณะ Scan","Pre-patient collimator","Beam Hardening filter","x-ray Generator"],ans:1},
+    {q:"10. ข้อใดเป็นการทำงานในส่วนของ Data Acquisition System (DAS)",
+     choices:["รับสัญญาณจากส่วนของ Scanner","ควบคุมการหมุนของหลอดเอกซเรย์","เปลี่ยนสัญญาณจาก Digital เป็น Analog","Image Reconstruction","ควบคุมการเลื่อนเตียง"],ans:0},
+    {q:"11. การใส่ Bowtie filter หน้าหลอด x-ray ของเครื่อง CT เพื่ออะไร",
+     choices:["ลดปริมาณรังสีพลังงานสูง","ลด Partial Volume Effect","ลดการเกิด Beam Hardening Artifact","ลดการเกิด Streak artifact","ลด Blurring artifact"],ans:2},
+    {q:"12. เครื่อง CT.Scan แบบ Spiral จะดีกว่าการใช้เครื่อง CT แบบ Conventional อย่างไร",
+     choices:["ภาพที่ได้มีคุณภาพที่ดีกว่า","Reconstruction time สั้น","ไม่มี ring artifact","ใช้เวลาในการเก็บข้อมูลน้อยกว่า","สามารถสร้างภาพได้หลายระนาบ"],ans:3},
+    {q:"13. Algorithm reconstruction แบบใดที่ใช้ในการสร้างภาพ CT ในปัจจุบัน",
+     choices:["Iterative","Back projection","Back projection filter","Filter Back projection","2D Fourier Transform"],ans:3},
+    {q:"14. เมื่อตั้งขนาดความกว้างของ FOV 16 cm และสร้างภาพที่มี Matrix 320 x 320 จะได้ขนาด Pixel เท่าใด",
+     choices:["0.01 mm","0.02 mm","0.05 mm","0.2 mm","0.5 mm"],ans:4},
+    {q:"15. เครื่อง Conventional CT. จะกำหนด Slice thickness ด้วยอุปกรณ์ใด",
+     choices:["Window width / Window level","Data acquisition system","Collimator","Detector array","Detector size"],ans:2},
+    {q:"16. ถ้าเปลี่ยนเฉพาะค่า FOV ในการสร้างภาพด้วยเครื่อง CT. จะมีผลต่อค่าใด",
+     choices:["Pixel size","Matrix size","Contrast resolution","Slice interval","Slice thickness"],ans:0},
+    {q:"17. การปรับเปลี่ยนข้อใดมีผลต่อการเปลี่ยนแปลงค่า Voxel ในการตรวจด้วย CT.",
+     choices:["Slice interval","Slice thickness","Window width / Window level","mA","kV"],ans:1},
+    {q:"18. การเพิ่มค่า mAs. ให้เครื่อง Spiral CT. ในการ Scan จะทำให้",
+     choices:["Contrast resolution สูงขึ้น","Beam Hardening artifact น้อยลง","Spatial Resolution สูงขึ้น","Motion Artifacts น้อยลง","ลดปริมาณรังสีได้มากขึ้น"],ans:0}
+  ]
+},
+{
+  title: "ท่าถ่ายภาพรังสี: ศีรษะ กระดูก และการตรวจพิเศษ",
+  labelStyle: "th",
+  questions: [
+    {q:"1. ภาพรังสีของ Facial bones เห็นได้ดีที่สุด เมื่อถ่ายภาพรังสีในท่าใด",
+     choices:["Caldwell","Rhese","Stenver","Waters","Mayer"],ans:3},
+    {q:"2. Transthoracic หรือ Lawrence view มีประโยชน์มากในการวินิจฉัยภาพรังสีของ",
+     choices:["elbow ในท่าด้านข้าง (Lateral)","clavicle ในท่าเฉียง (oblique)","scapula ในท่า","shoulder joint ในท่า AP","Proximal humerus ในท่า Lateral"],ans:4},
+    {q:"3. ท่าต่อไปนี้ท่าใดดีที่สุดในการวินิจฉัย fracture ของกระดูก Scaphoid",
+     choices:["AP view of wrist","Lateral view of wrist","AP-oblique","PA-oblique","PA with ulna deviation"],ans:4},
+    {q:"4. Mortise view เป็นชื่อของท่าที่ใช้ในการถ่ายภาพรังสีของ",
+     choices:["humerus","femoral necks","ankle","knee","foot"],ans:2},
+    {q:"5. Camp-Coventry หรือ PA-Axial view หรือ Tunnel view ใช้เพื่อดูส่วนใด",
+     choices:["femoral condyles","head of the fibula","base of the patella","intercondyloid fossa","knee joint"],ans:3},
+    {q:"6. การถ่ายภาพรังสีของ Calcaneus ในท่า Axial plantodorsal view หลอดเอกซเรย์จะต้องเอียงไปทางศีรษะเป็นมุมเท่าใด",
+     choices:["5-10°","15-20°","30-40°","50-54°","60°"],ans:2},
+    {q:"7. Cleaves หรือ Frog leg position เป็นท่าที่ใช้สำหรับถ่ายภาพรังสีเพื่อดู",
+     choices:["humerus","femoral necks","ankle","knee","patella"],ans:1},
+    {q:"8. AP view ของ Cervical spine อย่างน้อยต้องเห็นโครงสร้างใด",
+     choices:["Atlas และ axis","The elongated spinous process","C1-C3","C3-C7","all cervical vertebrae"],ans:3},
+    {q:"9. ท่าต่อไปนี้ท่าใดจะเห็น cervical intervertebral foramen ดีที่สุด",
+     choices:["PA view","Oblique view","open mouth view","Lateral view","Extension view"],ans:1},
+    {q:"10. ในท่า AP ของ Sacrum ต้องเอียงลำเอกซเรย์อย่างไร",
+     choices:["10° caudad","15° cephalad","15° caudad","15° medially","45° caudad"],ans:1},
+    {q:"11. Sternum จะเห็นได้ดีเมื่อจัดท่าผู้ป่วยท่าใด",
+     choices:["RPO","LPO","RAO","LAO","Lateral"],ans:2},
+    {q:"12. เพื่อดู Pleural effusion ในทรวงอกของผู้ป่วยที่ไม่สามารถนั่งได้เราควรถ่ายภาพรังสีในท่าใด",
+     choices:["Supine","Transthoracic","Lateral","Trendelenburg","Lateral decubitus"],ans:4},
+    {q:"13. Parlow position, Twining position และหรือ The \"swimmers\" view ใช้ดูด้านข้างของบริเวณใด",
+     choices:["thoraco-lumbar region","Lumbosacral region","occipitocervical region","Cervicothoracic region","Lumbosacral-coccygeal region"],ans:3},
+    {q:"14. foramen magnum สามารถเห็นได้ดีที่สุดเมื่อถ่ายภาพรังสีกระโหลกศีรษะในท่าใด",
+     choices:["PA view","AP view","Submentovertical","Waters view","Caldwell view"],ans:2},
+    {q:"15. Law position ใช้สำหรับการตรวจ",
+     choices:["foramen ovale","foramen magnum","petrous tips","mastoid air cells","foramen spinosum"],ans:3},
+    {q:"16. เส้นที่ลากระหว่าง Pupils ของลูกตาเรียกว่า",
+     choices:["Reid's base line","Interpupillary line","Cantomeatal line","Orbitomeatal line","Glabellomeatal line"],ans:1},
+    {q:"17. ในท่า Caldwell central ray เอียงเป็นมุมเท่าใดและมีทิศทางอย่างไร",
+     choices:["10 องศาไปทางเท้า","15 องศาไปทางเท้า","10 องศาไปทางศีรษะ","15 องศาไปทางศีรษะ","23 องศาไปทางศีรษะ"],ans:2},
+    {q:"18. ท่า anteroposterior ของ cervical spine โดยให้ผู้ป่วยอ้าปากนั้นจะทำให้เห็นส่วนใดชัดเจน",
+     choices:["C-7","upper and lower molars","atlas axis and odontoid process","foramen magnum","both tonsils"],ans:2},
+    {q:"19. เพื่อที่จะทำให้เห็น apices ของปอดและ interlobar effusions ได้ชัดเจนโดยไม่มีโครงสร้างอื่นมาบัง เราควรถ่ายภาพรังสีในท่าใด",
+     choices:["PA of chest","RAO of chest","AP lordotic of chest","Lateral decubitus of chest","Dorsal decubitus of chest"],ans:2},
+    {q:"20. เส้นที่ลากระหว่าง external auditory meatus และ outer canthus เรียกว่า",
+     choices:["acantomeatal line","radiographic base line","intraorbitomeatal line","supraorbitomeatal line","interpupillary line"],ans:1},
+    {q:"21. ท่าต่อไปนี้ท่าใดจะทำให้เห็น Zygomatic arches ชัดเจนที่สุด",
+     choices:["posteroanterior","anteroposterior","Lateral","Submentovertical","Towne's"],ans:3},
+    {q:"22. Stenver's position ใช้เพื่อดู",
+     choices:["foramen magnum","optic foramen","base of the skull","petrous ridge","mastoid aircell"],ans:3},
+    {q:"23. ท่ามาตรฐานที่ใช้เพื่อดู optic foramen คือ",
+     choices:["Caldwell","Waters","Rhese","Submentovertical","Law"],ans:2},
+    {q:"24. ท่า Water เป็นท่าที่ทำให้เห็นโครงสร้างใดดีที่สุด",
+     choices:["Maxillary air sinus","Ethmoid air sinus","Sphenoid air sinus","Mastoid air cells","Frontal air sinus"],ans:0},
+    {q:"25. Hysterosalpingogram จะแสดงให้เห็นส่วนใด",
+     choices:["cervix","uterus","urinary bladder","urethra","ovaries"],ans:1},
+    {q:"26. การตรวจพิเศษทางรังสีของระบบท่อน้ำลาย รู้จักกันในชื่อ",
+     choices:["Dacryocystogram","Sinogram","Sialogram","Sonogram","Scanogram"],ans:2},
+    {q:"27. \"Dacryocystography\" หมายถึงการตรวจทางรังสีของ",
+     choices:["reproductive tract","alimentary canal","spinal cord","respiratory system","nasolacrimal drainage system"],ans:4},
+    {q:"28. การตรวจพิเศษทางรังสีเพื่อดูเส้นเลือด Aorta ที่ให้ผลเป็นที่น่าพอใจที่สุดคือ การตรวจใด",
+     choices:["femoral arteriogram","aortogram","translumbar aortogram","venous aortogram","percutaneous cholangiogram"],ans:1},
+    {q:"29. สิ่งต่อไปนี้สิ่งใดไม่สัมพันธ์กับกระบวนการทำ mammography",
+     choices:["F.F.D. สั้น","28-30 kVp","Molybdenum Target","1.5-2.0 mm. focal spot","Berrylium window"],ans:3},
+    {q:"30. วิธีการตรวจพิเศษทางรังสีมีวิธีใดมีประโยชน์มากที่สุดสำหรับใช้ประเมินโรคตับแข็ง (Liver cirrhosis)",
+     choices:["Lumbar aortogram","Percutancous cholangiogram","Renal arteriogram","Splenoportogram","superior mesenteric arteriogram"],ans:3}
+  ]
+},
+{
+  title: "เทคนิครังสีวินิจฉัย",
+  labelStyle: "th",
+  questions: [
+    {q:"1. ตำแหน่งใดเป็นจุดกึ่งกลางแสงในการถ่ายภาพเท้าในท่า dorsal plantar",
+     choices:["base of 2nd metatarsal bone","base of 3rd metatarsal bone","1st tarsometatarsal joint","2nd metatarsophalangeal joint","3rd metatarsophalangeal joint"],ans:1},
+    {q:"2. การจัดท่าถ่ายภาพรังสีใดไม่อยู่ใน Acute Abdomen Series",
+     choices:["AP Abdomen upright","Chest upright","Lateral Abdomen upright","AP Abdomen supine","Lateral decubitus"],ans:2},
+    {q:"3. ข้อใดแสดงทิศทางลำรังสีในการถ่ายภาพรังสีท่า Frog leg ได้ถูกต้อง",
+     choices:["ตั้งฉากกับฟิล์ม","เอียงลำรังสี 20 องศาไปทางศีรษะ","เอียงลำรังสี 40 องศาไปทางศีรษะ","เอียงลำรังสี 20 องศาไปทางเท้า","เอียงลำรังสี 40 องศาไปทางเท้า"],ans:0},
+    {q:"4. ข้อใดต่อไปนี้เป็นการจัดท่าผู้ป่วยถ่ายภาพรังสีกระดูก Ilium ข้างขวาขนานกับฟิล์ม",
+     choices:["ผู้ป่วยนอนหงาย เอียงสะโพก 40 องศา ให้ด้านซ้ายชิดฟิล์ม","ผู้ป่วยนอนหงาย เอียงสะโพก 40 องศา ให้ด้านขวาชิดฟิล์ม","ผู้ป่วยนอนคว่ำ เอียงสะโพก 40 องศา ให้ด้านซ้ายชิดฟิล์ม","ผู้ป่วยนอนคว่ำ เอียงสะโพก 40 องศา ให้ด้านขวาชิดฟิล์ม","ผู้ป่วยนอนหงาย"],ans:1},
+    {q:"5. ความเร็วเฉลี่ยของคลื่นอัลตราซาวด์ในเนื้อเยื่อคือข้อใด",
+     choices:["0.154 m/s","1.540 m/s","15.40 m/s","154.0 m/s","1540 m/s"],ans:4},
+    {q:"6. เครื่องอัลตร้าซาวน์ใช้หลักการใดในการสร้างภาพ",
+     choices:["การหักเห","การดูดซับ","การสะท้อนกลับ","การกระจัดกระจาย","การอ่อนแรงของสัญญาณ"],ans:2},
+    {q:"7. คลื่นเสียงอัลตราซาวด์ข้อใดเกิดการสะท้อนกลับมากที่สุด (Zอากาศ = 0.0004 x 10⁶ kg/m2/s, Zไขมัน = 1.38 x 10⁶ kg/m2/s, Zกล้ามเนื้อ = 1.7 x 10⁶ kg/m2/s, Zกระดูก = 7.8 x 10⁶ kg/m2/s)",
+     choices:["จากไขมันไปกล้ามเนื้อ","จากกล้ามเนื้อไปกระดูก","จากกล้ามเนื้อไปไขมัน","จากอากาศไปกล้ามเนื้อ","จากกระดูกไปไขมัน"],ans:3},
+    {q:"8. ภาพอัลตร้าซาวน์ใต้ต่อก้อนนิ่วในถุงน้ำดีจะเป็นแบบใด",
+     choices:["Anechoic","Acoustic enhancement","Acoutic shadowing","Hyperechoic","Hypoechoic"],ans:2},
+    {q:"9. อุปกรณ์ใดที่ช่วยลดรังสีกระเจิง ที่เกิดขึ้นหลังจากเอกซเรย์ผ่านตัวผู้ป่วย",
+     choices:["Aperture diaphragm","Cones","Grid","Variable-aperture collimator","Cylinders"],ans:2},
+    {q:"10. ข้อใดเป็นสาเหตุทำให้ภาพเอกซเรย์คอมพิวเตอร์มีสัญญาณรบกวน (Noise) มากที่สุด",
+     choices:["ใช้ mAs ต่ำกว่าปกติ","ใช้ kVp สูงกว่าปกติ","ใช้ Slice width หนากว่าปกติ","ใช้ Focal spot ขนาดใหญ่","ใช้ Smoothing reconstruction algorithm"],ans:0},
+    {q:"11. ข้อใดเป็น Contrast media ที่ใช้ในการตรวจ CT Colonoscopy",
+     choices:["Iodinated","Water","Barium","Oil","Air"],ans:4},
+    {q:"12. หลักการสร้างภาพ Subtraction Angiography จะต้องถ่ายภาพอย่างน้อยกี่ภาพ",
+     choices:["1 ภาพ","2 ภาพ","3 ภาพ","4 ภาพ","5 ภาพ"],ans:1},
+    {q:"13. ระบบบันทึกภาพข้อใดให้รายละเอียดของภาพน้อยที่สุด",
+     choices:["Single screen ร่วมกับฟิล์มชนิด Single emulsion","Double Screen ร่วมกับฟิล์มชนิด Double emulsion","Direct conversion detectors","Direct Exposure Film","Xeroradiography"],ans:1},
+    {q:"14. ปัจจุบันเครื่องมือในข้อใดถูกนำมาใช้ในการตรวจคัดกรองมะเร็งเต้านม",
+     choices:["Mammography","CT","PET","Ultrasound","SPECT"],ans:0},
+    {q:"15. จุดประสงค์ของ Multidetector array ถูกนำมาใช้กับเครื่องเอกซเรย์คอมพิวเตอร์เนื่องจาก",
+     choices:["Patient dose ลดลง","ลดระยะเวลาในการสร้างภาพ","Contrast resolution เพิ่มขึ้น","Image noise ลดลง","Scatter ลดลง"],ans:1},
+    {q:"16. ภาพรังสีที่ได้ในการตรวจ Barium swallow จะต้องเห็น contrast medium-filled ครอบคลุมอวัยวะส่วนใดบ้าง",
+     choices:["esophagus จาก ปาก ไปจนถึง esophagogastric junction","esophagus จาก jugular notch ไปจนถึง esophagogastric junction","esophagus จาก sternum ไปจนถึง esophagogastric junction","esophagus จาก lower part of neck ไปจนถึง esophagogastric junction","esophagus จาก jugular notch ไปจนถึง pyloric canal"],ans:3},
+    {q:"17. การถ่ายภาพรังสีท่า PA axial projection ใช้ในการดูอวัยวะใด ในการทำ Barium enema",
+     choices:["rectosigmoid area of colon","the right colic flexure","transverse colon","descending colon","the up medial side of rectum"],ans:0},
+    {q:"18. ข้อใดเป็นการกระทำที่ไม่เหมาะสมในการใส่หัวสวนเข้าทางทวารหนักผู้ป่วยในการตรวจ Barium enema",
+     choices:["ผู้ป่วยนอนตะแคงเอาด้านขวาลงในท่า Sim's position","ทาสารหล่อลื่น เช่น วาสลีนเจล ที่หัวสวนก่อนเพื่อให้ใส่หัวสวนได้ง่ายขึ้น","กรณีที่ใช้หัวสวนแบบมี balloon ให้ใส่เข้าไปจนผ่านบริเวณที่มี balloon อยู่แต่ต้องระวังอย่าสอดเข้าไปลึกเกิน 4 นิ้ว","ทำการใส่ลมเข้าไปเพื่อให้ balloon พองตัว ปริมาตรของลมไม่ควรเกิน 90 ml"],ans:0}
+  ]
+},
+{
+  title: "ข้อสอบ CT. เทคนิคการตรวจ CT.",
+  labelStyle: "th",
+  questions: [
+    {q:"1. ข้อใดไม่ถือว่าเป็น Intracavitary contrast media",
+     choices:["Partial bowel contrast media","Total bowel contrast media","Vaginal contrast media","Rectal contrast media","Renal contrast media"],ans:4},
+    {q:"2. การใช้ oral contrast แบบ partial opacification เหมาะกับการตรวจใด",
+     choices:["CT. Brain","CT. Thorax (chest)","CT. Upper abdomen","CT. Lower abdomen","CT. pelvis"],ans:2},
+    {q:"3. อาการแพ้สารทึบรังสีในข้อใดที่ถือว่ามีความรุนแรงน้อยที่สุด",
+     choices:["Bronchial spasms","Techycardia","Nausia","Brachycardia","Blood pressure drop"],ans:2},
+    {q:"4. ข้อใดไม่ใช่ข้อบ่งชี้สำหรับการตรวจ CT. Brain",
+     choices:["Head injury","CVA (Stork)","Seizure disorder","Anxiety","Cerebral Hemorrhage"],ans:3},
+    {q:"5. การตรวจ CT. Brain ควรใช้ FOV ที่เหมาะสม คือประมาณ 20-25 cm. อยากทราบว่าถ้าใช้ FOV มากกว่า 30 cm. แล้วจะพบว่า",
+     choices:["ขนาดภาพ Brain เล็กกว่า รายละเอียดภาพแย่กว่า","ขนาดภาพ Brain เล็กกว่าเมื่อใช้รายละเอียดภาพเหมือนกัน","ขนาดภาพ Brain เล็กกว่าเมื่อใช้รายละเอียดภาพดีกว่า","ขนาดภาพ Brain ใหญ่กว่าเมื่อใช้รายละเอียดภาพแย่กว่า","ขนาดภาพ Brain ใหญ่กว่าเมื่อใช้รายละเอียดภาพดีกว่า"],ans:0},
+    {q:"6. ในการตรวจ CT. Brain ในกรณีที่ผู้ป่วยมาด้วยโรค Cerebral infraction ภายหลัง 1 เดือน หลังเกิดโรค จะพบว่าลักษณะของ Lesion เป็นอย่างไร",
+     choices:["lesion จะเป็น Hypodensity แต่สูงกว่า CSF","lesion จะเป็น Hyperdensity","lesion จะเป็น Hypodensity มี ring enhanced ชัดเจน","lesion จะเป็น Hyerdensity มี ring enhanced ชัดเจน","lesion จะเป็น Hyperdensity ค่า CT.number ใกล้เคียงกับ Hemorrhage"],ans:0},
+    {q:"7. ข้อใดไม่ถูกต้อง",
+     choices:["ผู้ป่วย CT.Brain สาเหตุ Trauma Head injury ควรทำ 5 mm. Slice thickness/interval บริเวณ Base of skull","ผู้ป่วยที่เป็น Chronic subdural hematoma ควรทำ Pre และ Post enhanced scan","การตรวจ CT.Brain ไม่ต้องเตรียมตัวผู้ป่วยมาก่อนก็สามารถทำได้","การตรวจ CT. Brain ต้องถ่ายภาพ Brain window และ Bone windows เสมอ","ผู้ป่วย CT.Brain ที่มีประวัติ HIV+ ควรฉีด Contrast medium Bolus 100 ml"],ans:3},
+    {q:"8. ลักษณะการเกิดของ Subdural hemorrhage ข้อใดไม่ถูกต้อง",
+     choices:["มีลักษณะพระจันทร์เสี้ยว (Crescent shape or concave shape)","เกิดขึ้นในช่องว่างใต้เยื่อหุ้มสมอง dura","ถ้าเป็นระยะ Acute บริเวณ hemorrhage เป็น Hypodensity","มักมี mass effect ร่วมเสมอ","มีขอบเขตชัดเจน"],ans:2},
+    {q:"9. การเกิด cerebral vascular aneurysm ความผิดปกติมักเกิดจากเส้นเลือดหรือส่วนใดของสมอง",
+     choices:["มักเกิดจาก Carotid artery","มักเกิดจาก Jugular artery","มักเกิดจาก Basilar artery","มักเกิดร่วมกับ Epidural hematoma","มักเกิดร่วมกับกรณี Subdural hematoma"],ans:0},
+    {q:"10. การตั้ง Window สำหรับ CT.PNS",
+     choices:["Soft tissue และ Bone window","Soft tissue และ Brain window","Brain และ Bone window","ทั้ง Soft tissue, Brain และ Bone window","เฉพาะ Soft tissue window"],ans:0},
+    {q:"11. การตรวจ CT. nasopharynx ข้อใดไม่ถูกต้อง",
+     choices:["มีข้อบ่งชี้ว่าเป็น CA.Nasopharynx","FOV 15 cm.","Window setting Brain & Bone","Pre และ Post enhance examination","Axial และ Coronal Scan"],ans:2},
+    {q:"12. ถ้าแพทย์ส่งตรวจ CT. Middle fossa ข้อใดไม่เหมาะสม ที่ท่านจะกระทำ",
+     choices:["ใช้ FOV เท่า Brain","บริเวณ brain stem ต้องใช้ 5 mm. Slice thickness","ทำทั้ง Pre และ Post enhance","ควรทำ Bone window ทุกราย","ทั้ง ก ข ค และง เป็นข้อปฏิบัติที่ควรทำ"],ans:4},
+    {q:"13. การถ่ายภาพ CT.Chest จะถ่ายภาพใน window ใด",
+     choices:["Bone window และ Lung window","Soft tissue และ Bone window","Soft tissue และ Lung window","Lung window และ Air window","ทั้ง Soft tissue, Bone และ Lung window"],ans:2},
+    {q:"14. การสร้างภาพแบบ 3 มิติเพื่อดู Angio CT. ในเครื่อง Multislice CT. จะใช้เทคนิคใด",
+     choices:["Multiplanar Reconstruction (MPR)","Volume rendering","Back projection reconstruction","Iterative Reconstruction","Filter Back Projection"],ans:1},
+    {q:"15. ข้อใดเป็นลักษณะของ Fatty liver ที่ถูกต้อง",
+     choices:["Hypodensity","พบเป็นหย่อมๆ บริเวณเนื้อตับ ขอบเขตชัด","อาจพบว่ามี Necrosis ร่วม","ลักษณะ lesion ขรุขระ ไม่เรียบ","มี Ring enhanced"],ans:0},
+    {q:"16. ส่วนใดของ Pancreas กว้างที่สุดในภาพ Axial scan",
+     choices:["Head","Neck","Body","Tail","กว้างเท่าๆกันทุกส่วน"],ans:0},
+    {q:"17. ข้อใดไม่น่าจะทำ CT. Lower abdomen",
+     choices:["Hydronephosis","Renal cysts","Renal Rupture","Renal Stone","Renal mass"],ans:2},
+    {q:"18. การหาค่าปริมาณ Calcium ตาม Mass score จะใช้ค่า CT.เฉลี่ย CT. number ของสารอะไรเป็นมาตรฐาน",
+     choices:["Calcium apatite","Hydroxy apatite","Calcium carbonate","Sodium sulfite","Potassium carbonate"],ans:1},
+    {q:"19. เพราะสาเหตุใดเราจึงเห็นตำแหน่งก้อนมะเร็งได้ชัดขึ้นหลังฉีด contrast agents",
+     choices:["ก้อนมะเร็งมีหลอดเลือดไปเลี้ยงมากขึ้น","ก้อนมะเร็งมีหลอดเลือดไปเลี้ยงน้อยลง","ก้อนมะเร็งมีหลอดเลือดไปเลี้ยงเท่าเดิม","ก้อนมะเร็งมีหลอดเลือดขนาดใหญ่ขึ้น","ก้อนมะเร็งมีการตายแบบ apoptosis และ necrosis"],ans:0},
+    {q:"20. จากภาพตัดขวางของก้อนมะเร็งที่ให้มา ตำแหน่งใดที่จะเห็นภาพ CT ได้ชัดขึ้นหลังฉีด contrast agents",
+     choices:["Necrosis zone","Normal zone","Necrosis zone และ Normal zone","Apoptosis zone","ไม่มีการเปลี่ยนแปลงทั้ง Necrosis zone และ Normal zone"],ans:1},
+    {q:"21. ข้อใดเรียงลำดับค่า CT Number จาก น้อยไปมากได้ถูกต้อง",
+     choices:["เลือด น้ำ ไขมัน","น้ำ ไขมัน เลือด","น้ำ เลือด ไขมัน","ไขมัน น้ำ เลือด","ไขมัน เลือด น้ำ"],ans:3},
+    {q:"22. ตั้งค่า Window width (WW) 84 และ ค่า Window level (WL) 16 ข้อใดจะไม่สามารถมองเห็นรายละเอียดได้เลย",
+     choices:["Mass (-40)","Water (0)","Spleen (45)","Brain (30-40 HU)","Muscle (20)"],
+     ans:0, note:"Displayed CT numbers = WL ± WW/2 = 16 ± 42 = -26 ถึง 58"},
+    {q:"23. ถ้าตั้งค่า Window width (WW) 300 และ ค่า Window level (WL) 80 แล้วจะมีขอบเขตของค่า CT. number ต่ำสุดเท่าใด",
+     choices:["70 HU","80 HU","-70 HU","-80 HU","-150 HU"],
+     ans:2, note:"Displayed CT numbers = WL ± WW/2 = 80 ± 150 = -70 ถึง 230"},
+    {q:"24. ข้อใดต่อไปนี้เป็นปัญหาที่สำคัญที่สุดของหลอด x-ray ที่ใช้ในเครื่อง CT",
+     choices:["ขนาดของ Focal spot","ความร้อนสะสมที่เกิดขึ้นขณะ Scan","Pre-patient collimator","Beam Hardening filter","x-ray Generator"],
+     ans:1, note:"เนื่องจากเครื่อง CT ให้ exposure มาก ต่อเนื่องและนาน"},
+    {q:"25. หลอดเอกซเรย์สำหรับเครื่อง Spiral CT และ Multislice CT ควรมีคุณสมบัติอย่างไร?",
+     choices:["มีขนาดใหญ่","มี cooling time ที่ยาว","มีค่า Heat unit สูง","Anode ระบายความร้อนผ่านสูญญากาศ","Filament เป็น Low Z material"],
+     ans:2, note:"เนื่องจากเกิดความร้อนสูง"},
+    {q:"26. ข้อใดเป็นการทำงานในส่วนของ Data Acquisition System (DAS)",
+     choices:["รับสัญญาณจากส่วนของ Scanner","ควบคุมการหมุนของหลอดเอกซเรย์","เปลี่ยนสัญญาณจาก Digital เป็น Analog","Image Reconstruction","ควบคุมการเลื่อนเตียง"],ans:0},
+    {q:"27. ลักษณะของ Detector ของเครื่อง CT ที่ดีควรมีคุณสมบัติอย่างไร",
+     choices:["เปลี่ยน x-ray ไปเป็นสัญญาณทางไฟฟ้าได้มาก","มี Response time ยาว","Low sensitivity","มีขนาดใหญ่","Low detection efficiency"],ans:0},
+    {q:"28. ผลของการใส่ Bowtie filter หน้าหลอด x-ray ของเครื่อง CT คือ",
+     choices:["ลดปริมาณรังสีพลังงานสูง","ลด Partial Volume Effect","ลดการเกิด Beam Hardening Artifact","ลดการเกิด Streak artifact","ลด Blurring artifact"],ans:2},
+    {q:"29. High Frequency Generator สามารถลดขนาดให้เล็กลงจนสามารถติดกับหลอด x-ray ของเครื่อง CT ได้โดย",
+     choices:["เพิ่มจำนวนรอบใน 2nd core","เพิ่ม input voltage","เพิ่มจำนวนรอบใน Primary core","เพิ่มขนาดเส้นผ่าศูนย์กลางของขดลวดที่ใช้ทำ Generator","เพิ่มความถี่ทั้ง Primary และ Secondary core"],
+     ans:4, note:"จาก V=fnA การเพิ่ม f ทำให้ V เพิ่ม โดยไม่ต้องเพิ่มจำนวนรอบและหน้าตัดของขดลวด"},
+    {q:"30. Detector แบบใดที่เครื่อง CT ใน Generation 6 ขึ้นไปใช้",
+     choices:["Gas Ionization","Scintillation","Photomultiplier Tube","Solid state","Chemical"],ans:3},
+    {q:"31. เครื่อง CT.Scan แบบ Spiral จะเหนือกว่าการใช้เครื่อง CT. รุ่น Conventional คือ",
+     choices:["ภาพที่ได้มีคุณภาพที่ดีกว่า","Reconstruction time สั้น","ไม่มี ring artifact","ใช้เวลาในการเก็บข้อมูลน้อยกว่า","สามารถสร้างภาพได้หลายระนาบ"],ans:3},
+    {q:"32. ข้อใดเป็นหน้าที่หลักของ pre-detector collimator",
+     choices:["ลดปริมาณรังสีให้กับผู้ป่วย","ปรับ Dose Profile","ปรับ Sensitivity profile","กรองรังสีพลังงานต่ำ","กรองรังสีพลังงานสูง"],ans:2},
+    {q:"33. ส่วนใหญ่เครื่อง CT Spiral ในปัจจุบันมี Voltage Generator เป็นแบบใด",
+     choices:["High Power Voltage Generator","Low Power Voltage Generator","Medium Power Voltage Generator","Automatic regulating generator","Impulse Voltage Generator"],ans:1},
+    {q:"34. Slip ring technology ใช้กับเครื่อง CT. รุ่นใด?",
+     choices:["Spiral CT และ MDCT","G1","G2","G3","G4"],ans:0},
+    {q:"35. Algorithm reconstruction แบบใดที่ใช้ในการสร้างภาพ CT ในปัจจุบัน",
+     choices:["Iterative","Back projection","Back projection filter","Filter Back projection","2D Fourier Transform"],ans:3},
+    {q:"36. เรียงลำดับ Image quality จากดีมากที่สุดถึงน้อยที่สุดจาก Reconstruction Algorithms ต่อไปนี้",
+     choices:["FBP>BP>Iterative","FBP>Iterative>BP","Iterative>FBP>BP","Iterative=FBP>BP","FBP>Iterative=BP"],ans:2},
+    {q:"37. เมื่อเทียบระหว่าง 180° z-Interpolation กับ 360° z-Interpolation แบบใดให้ภาพที่ดีกว่ากัน",
+     choices:["360° z-Interpolation","180° z-Interpolation","ไม่ต่างกัน","ขึ้นกับการเลือก slice Pitch","ขึ้นกับความหนาของ slice"],
+     ans:1, note:"เนื่องจาก Interpolate จากค่าที่ใกล้กว่า"},
+    {q:"38. หากการสร้างภาพของ Spiral CT ใช้ Algorithm เดียวกับ Conventional CT จะเกิดผลอย่างไร",
+     choices:["เหมือนภาพซ้อนกันสอง slice","ภาพบิดเบี้ยว (distortion) ไม่ได้สัดส่วน","เกิด ring artifacts","ภาพมีเงาซ้อน (ghost image)","ภาพจะมี motion artifacts"],
+     ans:4, note:"เนื่องจาก Raw data ของ spiral ด้านตรงข้ามกันจะเป็นคนละตำแหน่ง ถ้า recon โดยไม่มี z-interpolation ก่อน ก็จะเหมือนกับ Raw data ของ conventional ที่มีการเคลื่อนที่"},
+    {q:"39. เมื่อเทียบภาพจากการ reconstruction ที่ Slice thickness, FOV และ Matrix size เท่ากันระหว่าง Conventional กับ Spiral CT",
+     choices:["Spiral CT ดีกว่า","Conventional CT ดีกว่า","ไม่ต่างกัน","Spiral CT ดีกว่าที่ FOV ใหญ่","Conventional CT ดีกว่าที่ FOV ใหญ่"],
+     ans:1, note:"เนื่องจาก Raw data ใน 360 องศา ได้มาจากการวัดจริง ไม่ใช่จากการ Interpolate"},
+    {q:"40. เมื่อตั้งขนาดความกว้างของ FOV 16 cm. และสร้างภาพที่มี Matrix 320 x 320 จะได้ขนาด Pixel เท่าใด",
+     choices:["0.01 mm","0.02 mm","0.05 mm","0.2 mm","0.5 mm"],
+     ans:4, note:"Pixel size = FOV/matrix = 160mm/320 = 0.5 mm"},
+    {q:"41. เครื่อง CT. Spiral ตั้งค่า Table speed 8 mm./sec ใช้ Rotation time เท่ากับ 0.5 sec. ต่อรอบ และ ตั้ง detector width 5 mm. จะมีค่า Detector Pitch มีค่าเท่าไหร่ (กำหนดให้ Table move per 1 rotation / Detector width = Detector pitch)",
+     choices:["0.4","0.6","0.8","1.0","1.25"],ans:2},
+    {q:"42. ถ้า Detector Pitch มีค่าน้อยกว่าหนึ่ง Data Acquisition ที่ได้จะเป็นแบบใด?",
+     choices:["Overlapping slices","มี Gap ระหว่าง slices","2 slices ต่อกันพอดี","ขึ้นกับ pre-patient collimator","ขึ้นกับ numbers of Projection ที่ acquire"],ans:0},
+    {q:"43. ข้อใดเป็นเหตุผลที่ไม่นิยมตั้ง slice pitch เป็นเลขคู่ใน multi-slice detector CT",
+     choices:["ระยะที่เตียงเลื่อนต่อการหมุน 1 รอบ ที่ใช้มักเป็นเลขคี่ทำให้เกิดเศษ","Slice width ที่ใช้มักเป็นเลขคี่ทำให้เกิดเศษ","เป็นข้อจำกัดของ Collimator","มีการซ้อนทับของข้อมูลที่ได้จาก interpolation data กับ direct data","เป็นข้อจำกัดของ Table speed"],ans:3},
+    {q:"44. ถ้าเลือก Collimator 16x1mm เตียงเลื่อน 15 mm/รอบ Slices ที่ได้มีลักษณะอย่างไร?",
+     choices:["Overlapping slices","มี Gap ระหว่าง slices","2 slices ต่อกันพอดี","ขึ้นกับ pre-patient collimator","ขึ้นกับ numbers of Projection ที่ acquire"],ans:0},
+    {q:"45. เครื่อง Conventional CT. จะกำหนด Slice thickness ด้วยอุปกรณ์ใด",
+     choices:["Window width / Window level","Data acquisition system","Collimator","Detector array","Detector size"],ans:2},
+    {q:"46. Slip ring ที่ใช้ในเครื่อง CT.แบบ Spiral ทำหน้าที่ใด",
+     choices:["เป็นขั้วไฟฟ้า","เป็นช่องทางออกรังสี","เป็นอุปกรณ์ป้องกันรังสีรั่ว","เป็นอุปกรณ์กำหนดความหนา slice","เป็นอุปกรณ์ดูดกลืนรังสีกระเจิง"],ans:0},
+    {q:"47. ถ้าเปลี่ยนเฉพาะค่า FOV ในการสร้างภาพด้วยเครื่อง CT. จะมีผลต่อค่าใด",
+     choices:["Pixel size","Matrix size","Contrast resolution","Slice interval","Slice thickness"],
+     ans:0, note:"Pixel size = FOV/Matrix size เนื่องจาก ถ้าเปลี่ยนเฉพาะค่า FOV imply ว่าตัวอื่นคงที่"},
+    {q:"48. การปรับเปลี่ยนข้อใดมีผลต่อการเปลี่ยนแปลงค่า Voxel ในการตรวจด้วย CT.",
+     choices:["Slice interval","Slice thickness","Window width / Window level","mA","kV"],ans:1},
+    {q:"49. การหาค่าปริมาณ Calcium ตาม Mass score จะใช้ค่า CT.เฉลี่ย CT. number ของสารอะไรเป็นมาตรฐาน",
+     choices:["Calcium apatite","Hydroxy apatite","Calcium carbonate","Sodium sulfite","Potassium carbonate"],
+     ans:1, note:"เนื่องจากเป็นส่วนประกอบของกระดูก"},
+    {q:"50. การสร้างภาพ Multislice CT. ด้วย Protocol 8x2.0 mm, increment = 2 mm., scan range 120 mm. จงหาจำนวนภาพของการ scan ครั้งนี้",
+     choices:["16 ภาพ","20 ภาพ","30 ภาพ","40 ภาพ","60 ภาพ"],
+     ans:4, note:"จำนวนภาพ = Scan range / increment = 120/2 = 60"},
+    {q:"51. การเพิ่มค่า mAs. ให้เครื่อง Spiral CT. ในการ Scan จะทำให้",
+     choices:["Contrast resolution สูงขึ้น","Beam Hardening artifact น้อยลง","Spatial Resolution สูงขึ้น","Motion Artifacts น้อยลง","ลดปริมาณรังสีได้มากขึ้น"],ans:0},
+    {q:"52. โดยทั่วไปแล้วหัวตรวจใดเหมาะสมที่สุดในการสร้างภาพ Ultrasound abdomen",
+     choices:["3-5 kHz","10-15 kHz","3-5 MHz","10-15 MHz","มากกว่า 15 MHz"],ans:2},
+    {q:"53. ปุ่มปรับ TGC ในเครื่อง ultrasound จะใช้สำหรับการปรับอะไร",
+     choices:["ปรับเพิ่ม-ลด Amplitude ของ Echo ตามความลึก","ปรับเพิ่ม-ลด Frequency ของ Echo ตามความลึก","ปรับเพิ่ม-ลด Impedance ของ Echo ตามความลึก","ปรับเพิ่ม-ลด Interface ของเสียงตามความลึก","ปรับเพิ่ม-ลด Resistance ของเสียงตามความลึก"],ans:0},
+    {q:"54. Acoustic gel ช่วยการตรวจในแง่ใด",
+     choices:["ช่วยให้เสียงผ่าน Interface ได้ดี","ช่วยให้คลื่นเสียงมีความถี่สูงขึ้น","ช่วยให้เสียงมีพลังงานมากขึ้น","ช่วยเพิ่มการสะท้อนคลื่นเสียงมากขึ้น","ช่วยเพิ่มความยาวคลื่นเสียงให้ลงไปได้ลึกขึ้น"],ans:0},
+    {q:"55. หัวตรวจ ultrasound (transducer) ชนิด fixed frequency จะกำหนดค่าความถี่โดย",
+     choices:["Crystal thickness","Diameter","Backing material","Matching material","Transducer Housing"],ans:0},
+    {q:"56. ความเร็วของคลื่นเสียง ultrasound ในเนื้อเยื่อใดสูงที่สุด",
+     choices:["Lung","Blood","Soft tissue","Bone","Eye lens"],ans:3},
+    {q:"57. การสร้างภาพด้วย Ultrasound ค่า Lateral resolution จะขึ้นกับสิ่งใดมากที่สุด",
+     choices:["Pulse duration","ความกว้างผลึก 1 ผลึก","ความถี่เสียงที่ใช้","ความเร็วเสียง","ขนาดของวัตถุ"],ans:2},
+    {q:"58. การใช้งานเครื่อง Ultrasound ด้วย function การทำงานแบบ Tissue harmonic imaging (THI) เหมาะสำหรับการตรวจอะไรมากที่สุด",
+     choices:["ตรวจหานิ่ว","ตรวจ Thyroid","ตรวจไต","ตรวจหา Cyst","ตรวจ Liver"],ans:3}
+  ]
+}
+];
+
+/* ============================================================
+   Render logic
+   ============================================================ */
+const THAI_LABELS = ["ก","ข","ค","ง","จ"];
+let totalQuestions = 0;
+let answeredCount = 0;
+let correctCount = 0;
+
+function labelFor(style, idx){
+  return style === "num" ? String(idx+1) : THAI_LABELS[idx];
+}
+
+function buildQuiz(){
+  const container = document.getElementById('quizContainer');
+  const tocList = document.getElementById('tocList');
+  container.innerHTML = '';
+  tocList.innerHTML = '';
+
+  QUIZ_DATA.forEach((section, sIdx) => {
+    totalQuestions += section.questions.length;
+
+    // TOC entry
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#sec' + sIdx;
+    a.textContent = section.title + ' (' + section.questions.length + ' ข้อ)';
+    li.appendChild(a);
+    tocList.appendChild(li);
+
+    // Section title
+    const h = document.createElement('div');
+    h.className = 'section-title';
+    h.id = 'sec' + sIdx;
+    h.innerHTML = '<span>หมวด ' + (sIdx+1) + ': ' + section.title + '</span><span class="count">' + section.questions.length + ' ข้อ</span>';
+    container.appendChild(h);
+
+    section.questions.forEach((item, qIdx) => {
+      const card = document.createElement('div');
+      card.className = 'qcard';
+      card.dataset.section = sIdx;
+      card.dataset.qidx = qIdx;
+      card.dataset.answered = "0";
+
+      const qhead = document.createElement('div');
+      qhead.className = 'qhead';
+      qhead.innerHTML = '<span>' + escapeHtml(item.q) + '</span>';
+      card.appendChild(qhead);
+
+      const choicesDiv = document.createElement('div');
+      choicesDiv.className = 'choices';
+
+      item.choices.forEach((choiceText, cIdx) => {
+        const choiceDiv = document.createElement('div');
+        choiceDiv.className = 'choice';
+        choiceDiv.dataset.idx = cIdx;
+
+        const lab = document.createElement('span');
+        lab.className = 'lab';
+        lab.textContent = labelFor(section.labelStyle, cIdx);
+
+        const txt = document.createElement('span');
+        txt.textContent = choiceText;
+
+        choiceDiv.appendChild(lab);
+        choiceDiv.appendChild(txt);
+
+        choiceDiv.addEventListener('click', () => handleAnswer(card, choicesDiv, item, cIdx));
+
+        choicesDiv.appendChild(choiceDiv);
+      });
+
+      card.appendChild(choicesDiv);
+
+      const fb = document.createElement('div');
+      fb.className = 'feedback';
+      fb.style.display = 'none';
+      card.appendChild(fb);
+
+      if(item.note){
+        const noteDiv = document.createElement('div');
+        noteDiv.style.display = 'none';
+        noteDiv.className = 'note-holder';
+        noteDiv.dataset.note = item.note;
+        card.appendChild(noteDiv);
+      }
+
+      container.appendChild(card);
+    });
+  });
+
+  updateBar();
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function handleAnswer(card, choicesDiv, item, selectedIdx){
+  if(card.dataset.answered === "1") return; // already answered, lock
+
+  card.dataset.answered = "1";
+  answeredCount++;
+
+  const isCorrect = selectedIdx === item.ans;
+  if(isCorrect) correctCount++;
+
+  const allChoices = choicesDiv.querySelectorAll('.choice');
+  allChoices.forEach((c, idx) => {
+    c.classList.add('disabled');
+    if(idx === item.ans){
+      c.classList.add('correct');
+    }
+    if(idx === selectedIdx && idx !== item.ans){
+      c.classList.add('incorrect');
+    }
+    if(idx === selectedIdx){
+      c.classList.add('selected');
+    }
+  });
+
+  const fb = card.querySelector('.feedback');
+  fb.style.display = 'block';
+  if(isCorrect){
+    fb.textContent = '✓ ถูกต้อง!';
+    fb.className = 'feedback ok';
+  } else {
+    const labelStyle = QUIZ_DATA[card.dataset.section].labelStyle;
+    fb.textContent = '✗ ไม่ถูกต้อง — เฉลยคือข้อ ' + labelFor(labelStyle, item.ans) + '. ' + item.choices[item.ans];
+    fb.className = 'feedback no';
+  }
+
+  const noteHolder = card.querySelector('.note-holder');
+  if(noteHolder){
+    const noteText = document.createElement('div');
+    noteText.style.marginTop = '4px';
+    noteText.style.fontSize = '.8rem';
+    noteText.style.color = '#6b6459';
+    noteText.textContent = 'หมายเหตุ: ' + noteHolder.dataset.note;
+    card.appendChild(noteText);
+  }
+
+  updateBar();
+
+  if(answeredCount === totalQuestions){
+    showFinal();
+  }
+}
+
+function updateBar(){
+  document.getElementById('progressText').textContent = 'ตอบแล้ว ' + answeredCount + ' / ' + totalQuestions + ' ข้อ';
+  document.getElementById('scoreText').textContent = 'คะแนน: ' + correctCount + ' / ' + totalQuestions;
+}
+
+function showFinal(){
+  const banner = document.getElementById('finalBanner');
+  banner.classList.add('show');
+  document.getElementById('finalScore').textContent = correctCount + ' / ' + totalQuestions;
+  const pct = totalQuestions ? Math.round((correctCount/totalQuestions)*100) : 0;
+  document.getElementById('finalPercent').textContent = 'คิดเป็น ' + pct + '%';
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(!confirm('ต้องการเริ่มทำแบบทดสอบใหม่ทั้งหมดหรือไม่?')) return;
+  answeredCount = 0;
+  correctCount = 0;
+  totalQuestions = 0;
+  document.getElementById('finalBanner').classList.remove('show');
+  buildQuiz();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+buildQuiz();
+</script>
+</body>
+</html>
